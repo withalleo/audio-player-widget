@@ -1,0 +1,56 @@
+{
+	"id": "audio-player",
+	"name": "Audio Player",
+	"description": "The Audio Player has no picture on the board. It plays a playlist of audio files and audio streams, one source after another, and starts the list again from the first source after the last one. Playback runs on each device separately. What is playing and where is not stored in shared variables.\n\nChanging `sources` stops the current playback and rebuilds the players.",
+	"hasBoardObject": false,
+	"service": true,
+	"onePerBoard": false,
+	"resizeable": false,
+	"agentNotes": [
+		"Give every entry in `sources` a unique and stable `id`. The actions that use an audio source by ID depend on it.",
+		"Use `fileId` values only for files that exist on the board. Use full web addresses for `url` entries.",
+		"Write `volume` values between 0 and 1. Values outside this range are clamped.",
+		"Each write to `sources` restarts playback on every device that has the board open. Make all list changes in one write.",
+		"Playback state is kept on each device, not in shared variables. Do not look for it there."
+	],
+	"settings": {
+		"sources": {
+			"type": "array",
+			"items": {
+				"type": "object",
+				"properties": {
+					"id": {
+						"type": "string",
+						"description": "Unique and stable identifier of the entry. Actions that use an audio source by ID depend on it."
+					},
+					"type": {
+						"type": "string",
+						"enum": ["file-asset", "url"],
+						"description": "Source type of the entry."
+					},
+					"fileId": {
+						"type": "fileId",
+						"acceptedFileTypes": ["Audio", "Video"],
+						"description": "Identifier of a file on the board. Used only when `type` is `file-asset`. Use only files that exist on the board."
+					},
+					"url": {
+						"type": "url",
+						"description": "Full web address of an audio file or stream. Used only when `type` is `url`."
+					},
+					"volume": {
+						"type": "number",
+						"minimum": 0,
+						"maximum": 1,
+						"description": "Optional. Volume from 0 to 1. Values outside this range are clamped."
+					}
+				}
+			},
+			"description": "The audio sources the widget can play, in playlist order. Entries that cannot be loaded are skipped. When `autoStart` is `true`, the playlist starts again after a change to this list. Each entry needs a unique and stable `id`, because actions use it. Each write restarts playback on every device that has the board open, so make all list changes in one write. Use `fileId` values only for files that exist on the board. Use full web addresses for `url` entries.",
+			"maxItems": 25
+		},
+		"autoStart": {
+			"type": "boolean",
+			"description": "Whether the playlist starts by itself when the widget loads and when `sources` changes. A change to this value alone does not start or stop playback. It takes effect the next time the widget loads or `sources` changes."
+		}
+	}
+}
